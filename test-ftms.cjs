@@ -1,0 +1,11 @@
+const fs=require('node:fs'), vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync(__dirname+'/embedded.js','utf8');
+const snippet=src.split('function notice(')[0];
+const ctx=vm.createContext({console});vm.runInContext(snippet+'\nthis.parseFTMS=parseFTMS;this.hex=hex;',ctx);
+const fromHex=x=>{const b=Buffer.from(x.replace(/[^0-9a-f]/gi,''),'hex');return new DataView(b.buffer,b.byteOffset,b.byteLength)};
+const a=ctx.parseFTMS(fromHex('DE0B 1D09 0000 4E00 0000 5101 0054 0000 0003 0000 0000 7F41 00'));
+assert.equal(a.speed,23.33);assert.equal(a.cadence,39);assert.equal(a.power,84);assert.equal(a.heartRate,127);assert.equal(a.distance,337);assert.equal(a.calories,3);assert.equal(a.elapsed,65);assert.equal(a.avgPower,0);assert.equal(a.extraBytes,0);
+const b=ctx.parseFTMS(fromHex('DE0B 9C08 0000 4A00 0000 1403 004B 0000 0007 0000 0000 7E88 00'));
+assert.equal(b.speed,22.04);assert.equal(b.cadence,37);assert.equal(b.power,75);assert.equal(b.heartRate,126);assert.equal(b.distance,788);assert.equal(b.calories,7);assert.equal(b.elapsed,136);assert.equal(b.extraBytes,0);
+assert.throws(()=>ctx.parseFTMS(fromHex('DE0B 9C08')),/Truncated/);
+console.log('PASS: both real Echo Bike packets decoded precisely, truncation rejected');
