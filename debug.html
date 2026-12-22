@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101c2f">
+<title>Echo Bike Live v0.4</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1422;--panel:#16243a;--panel2:#1b2e47;--text:#edf5ff;--muted:#9fb5cb;--cyan:#47d6f3;--green:#65e2b4;--amber:#f9c66a;--red:#ff8894;--border:#2b405a}
+*{box-sizing:border-box}html{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}body{margin:0;min-height:100vh}main{max-width:860px;margin:auto;padding:20px 15px 70px}.top{display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:25px;letter-spacing:-.6px;margin:0}h2{font-size:17px;margin:0 0 12px}.kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:700}.pill{border:1px solid var(--border);border-radius:100px;font-size:12px;padding:6px 11px;color:var(--muted);white-space:nowrap}.pill.ok{color:var(--green);border-color:#2b7763}.pill.warn{color:var(--amber);border-color:#6a5739}.pill.error{color:var(--red);border-color:#774657}.notice{margin-top:14px;font-size:13px;line-height:1.45;color:var(--muted);min-height:18px}.btnline{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}button{font:inherit;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:650;padding:12px 15px;border-radius:12px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.37;cursor:default}button.primary{background:#1676a4;border-color:#238cbf}button.good{background:#1c745e;border-color:#36927a}button.danger{background:#6f3442;border-color:#9d4e61}button.ghost{background:transparent}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;min-width:0}.tile.hero{background:linear-gradient(135deg,#153750,#16243a)}.number{font-size:clamp(29px,8vw,53px);font-weight:750;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;line-height:1.15;margin:6px 0 3px}.unit{color:var(--muted);font-size:14px;font-weight:600}.smallvalue{font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:8px}.sub{font-size:12px;color:var(--muted);margin-top:5px}.section{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:16px;margin-top:12px}.detail{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.detail .item{min-width:0}.detail .val{display:block;font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.detail .label{color:var(--muted);font-size:12px}.chart{width:100%;height:115px;display:block;touch-action:pan-y}.chartheader{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin:0 0 7px}.chartname{font-weight:700;color:var(--text);font-size:13px}.formrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.field{min-width:0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.field input{width:84px;background:#0e1b2c;color:var(--text);border:1px solid var(--border);padding:10px 8px;border-radius:9px;font-size:16px}.phase{font-size:18px;font-weight:750;margin-bottom:5px}.phase.work{color:var(--amber)}.phase.rest{color:var(--green)}.timer{font-size:32px;font-weight:750;font-variant-numeric:tabular-nums}.splitlist{width:100%;border-collapse:collapse;font-size:12px}.splitlist th{text-align:left;color:var(--muted);font-weight:600}.splitlist td,.splitlist th{padding:9px 5px;border-bottom:1px solid var(--border);white-space:nowrap}.scroll{overflow:auto}.footnote{font-size:12px;line-height:1.5;color:var(--muted)}.log{font-family:ui-monospace,SFMono-Regular,monospace;word-break:break-all;color:#a9c6dd;font-size:11px}.rowhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.recording{color:var(--red)}@media(min-width:680px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.tile.hero{grid-column:auto}.number{font-size:43px}}@media(max-width:400px){.detail{grid-template-columns:repeat(2,1fr)}button{padding:11px 12px}.tile{padding:12px}.number{font-size:34px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div><div class="kicker">Rogue Echo Bike V3 • FTMS</div><h1>Echo Bike Live <span style="font-size:12px;color:var(--muted);font-weight:500">v0.4</span></h1></div><div id="status" class="pill">Disconnected</div></div>
+<div id="notice" class="notice" role="status" aria-live="polite">Open this HTTPS page in Bluefy on your iPhone, then connect your bike.</div>
+<div class="btnline"><button class="primary" id="connect">Connect bike</button><button id="scanAll">Scan all devices</button><button id="demo">Demo</button><button class="good" id="record" disabled>Start recording</button><button id="export" disabled>Export samples CSV</button><button id="exportSplits" disabled>Export splits CSV</button></div>
+<div class="section" style="margin-top:5px;border-color:#3e7697;background:#112337" aria-label="Bluetooth troubleshooting">
+  <div class="rowhead"><h2 style="margin:0">Connection diagnostics</h2><button id="copyDiag" class="ghost" style="padding:8px 10px;font-size:12px">Copy log</button></div>
+  <div class="footnote" style="margin-top:8px">Try <strong>Connect bike</strong> first. If the bike does not appear, try <strong>Scan all devices</strong> and select ECHO_BIKE_024826. Connection stages and errors appear below.</div>
+  <pre id="bleLog" style="font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;line-height:1.6;margin:10px 0 0;color:#d4eafd" aria-live="polite">Starting diagnostics…</pre>
+</div>
+<div class="metrics">
+<div class="tile hero"><div class="kicker">Instant power</div><div class="number"><span id="watts">—</span><span class="unit"> W</span></div><div class="sub" id="powerMeta">Waiting for data</div></div>
+<div class="tile hero"><div class="kicker">Cadence</div><div class="number"><span id="cadence">—</span><span class="unit"> RPM</span></div><div class="sub" id="cadenceMeta">Instantaneous</div></div>
+<div class="tile"><div class="kicker">Heart rate</div><div class="number"><span id="hr">—</span><span class="unit"> BPM</span></div><div class="sub" id="hrMeta">From bike FTMS</div></div>
+<div class="tile"><div class="kicker">Workout time</div><div class="number"><span id="duration">—</span></div><div class="sub" id="timeMeta">Console elapsed</div></div>
+</div>
+<div class="section detail" aria-label="Additional bike metrics"><div class="item"><span id="speed" class="val">—</span><span class="label">Speed • km/h</span></div><div class="item"><span id="distance" class="val">—</span><span class="label">Distance • m</span></div><div class="item"><span id="calories" class="val">—</span><span class="label">Console calories • kcal</span></div><div class="item"><span id="packets" class="val">0</span><span class="label">Received packets</span></div><div class="item"><span id="frequency" class="val">—</span><span class="label">Packet rate • Hz</span></div><div class="item"><span id="samples" class="val">0</span><span class="label">Recorded packets</span></div></div>
+<div class="section"><div class="chartheader"><span class="chartname">Power</span><span>Last 90 seconds • W</span></div><canvas class="chart" id="powerChart"></canvas><div class="chartheader" style="margin-top:12px"><span class="chartname">Heart rate</span><span>Last 90 seconds • BPM</span></div><canvas class="chart" id="hrChart"></canvas></div>
+<div class="section"><h2>Intervals</h2><div class="formrow"><div class="field"><label for="work">Sprint • sec</label><input id="work" type="number" min="5" max="300" value="20" inputmode="numeric"></div><div class="field"><label for="rest">Recovery • sec</label><input id="rest" type="number" min="0" max="900" value="100" inputmode="numeric"></div><div class="field"><label for="rounds">Rounds</label><input id="rounds" type="number" min="1" max="40" value="10" inputmode="numeric"></div></div><div class="btnline"><button id="startProgram" disabled>Start interval program</button><button id="stopProgram" disabled>End intervals</button></div><div id="phase" class="phase">Not started</div><div class="timer" id="countdown">—</div><div class="sub">The interval timer starts when you press Start interval program. Keep Bluefy open and the screen awake for accurate timing.</div><div class="scroll" style="margin-top:12px"><table class="splitlist"><thead><tr><th>Round</th><th>Avg W</th><th>Peak W</th><th>Avg RPM</th><th>End BPM</th><th>Packets</th></tr></thead><tbody id="splits"><tr><td colspan="6" class="sub">No sprints yet</td></tr></tbody></table></div></div>
+<div class="section"><div class="rowhead"><h2>Diagnostics</h2><button id="clear" class="ghost" style="font-size:12px;padding:7px 10px">Clear saved session</button></div><div class="detail"><div><span class="label">Bike</span><span class="val" id="device" style="font-size:12px">—</span></div><div><span class="label">Last update</span><span class="val" id="age" style="font-size:14px">—</span></div><div><span class="label">Recording</span><span class="val" id="recState" style="font-size:14px">Off</span></div></div><p class="log" id="raw">No packets received yet</p><div class="footnote">Workout records stay in your browser. This page attempts to preserve in-progress recordings locally, but CSV export is the reliable copy. Live BLE data requires Bluefy or another compatible Web Bluetooth browser over HTTPS; Safari cannot connect directly.</div></div>
+</main>
+<script>
+'use strict';
+/* Bluetooth FTMS 0x1826 / Indoor Bike Data 0x2AD2. The offset order follows the Bluetooth SIG specification. */
+const SERVICE=0x1826, CHARACTERISTIC=0x2AD2, STORAGE_KEY='echo_bike_web_v1';
+const $=id=>document.getElementById(id);
+let device=null, characteristic=null, isDemo=false, demoTimer=null, connected=false, connecting=false, recording=false, samples=[], history=[], packetTimes=[], lastSample=null, sessionStart=null, program=null, programCutoff=null, lastPersist=0, latestMessage='';
+let diagnosticLines=[];
+function diag(msg){const line=new Date().toLocaleTimeString()+'  '+msg;diagnosticLines.push(line);if(diagnosticLines.length>35)diagnosticLines.shift();$('bleLog').textContent=diagnosticLines.join('\n');}
+function describeBLEError(e){return (e?.name?e.name+': ':'')+(e?.message||String(e));}
+function inspectEnvironment(){diag('HTTPS: '+(window.isSecureContext?'yes':'NO'));diag('Web Bluetooth API: '+(navigator.bluetooth&&typeof navigator.bluetooth.requestDevice==='function'?'present':'MISSING'));diag('Page: '+location.origin+location.pathname);if(!window.isSecureContext)notice('HTTPS is required for Bluetooth.');else if(!navigator.bluetooth)notice('Web Bluetooth API unavailable. Reopen this page directly in Bluefy, not Safari.');}
+
+const t=()=>Date.now();
+function fmtClock(s){if(!Number.isFinite(s))return '—';s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(1,'0')+':'+String(s%60).padStart(2,'0');}
+function fmt(value,decimals=0){return Number.isFinite(value)?Number(value).toFixed(decimals):'—';}
+function hex(view){return Array.from(new Uint8Array(view.buffer,view.byteOffset,view.byteLength),v=>v.toString(16).padStart(2,'0').toUpperCase()).join(' ');}
+function parseFTMS(view){
+ let p=0; const requireBytes=n=>{if(p+n>view.byteLength)throw new Error('Truncated FTMS packet at byte '+p+' (length '+view.byteLength+')');};
+ const u8=()=>{requireBytes(1);return view.getUint8(p++);};
+ const u16=()=>{requireBytes(2);let v=view.getUint16(p,true);p+=2;return v;};
+ const i16=()=>{requireBytes(2);let v=view.getInt16(p,true);p+=2;return v;};
+ const u24=()=>{requireBytes(3);let v=view.getUint8(p)|view.getUint8(p+1)<<8|view.getUint8(p+2)<<16;p+=3;return v;};
+ let flags=u16();let o={flags,hex:hex(view),speed:null,avgSpeed:null,cadence:null,avgCadence:null,distance:null,resistance:null,power:null,avgPower:null,calories:null,energyPerHour:null,energyPerMinute:null,heartRate:null,met:null,elapsed:null,remaining:null};
+ if(!(flags&1))o.speed=u16()/100;
+ if(flags&2)o.avgSpeed=u16()/100;
+ if(flags&4)o.cadence=u16()/2;
+ if(flags&8)o.avgCadence=u16()/2;
+ if(flags&16)o.distance=u24();
+ if(flags&32)o.resistance=i16()/10;
+ if(flags&64)o.power=i16();
+ if(flags&128)o.avgPower=i16();
+ if(flags&256){o.calories=u16();o.energyPerHour=u16();o.energyPerMinute=u8();}
+ if(flags&512)o.heartRate=u8();
+ if(flags&1024)o.met=u8()/10;
+ if(flags&2048)o.elapsed=u16();
+ if(flags&4096)o.remaining=u16();
+ o.extraBytes=view.byteLength-p;return o;
+}
+function notice(msg){latestMessage=msg;$('notice').textContent=msg;}
+function status(label,kind=''){$('status').textContent=label;$('status').className='pill '+kind;}
+function setButtons(){ $('connect').disabled=connecting; $('scanAll').disabled=connecting||connected; $('connect').textContent=connecting?'Connecting…':connected&&!isDemo?'Disconnect bike':'Connect bike';$('demo').textContent=isDemo?'Stop demo':'Demo';$('record').disabled=!connected;$('record').textContent=recording?'Stop recording':'Start recording';$('record').className=recording?'danger':'good';$('export').disabled=!samples.length;$('exportSplits').disabled=!program||!windows().some(w=>w.final);$('startProgram').disabled=!connected||!recording||!!(program&&!program.ended);$('stopProgram').disabled=!program||!!program.ended;$('clear').disabled=recording;}
+function onDisconnect(){const wasConnected=connected;connected=false;device=null;characteristic=null;if(recording)stopRecording('Connection lost; recording stopped. Export your CSV.');else if(wasConnected)notice('Bike disconnected. You can reconnect.');status('Disconnected',wasConnected?'warn':'');setButtons();}
+async function connectBike(mode='filtered'){
+ if(connecting)return;
+ if(connected&&!isDemo){diag('Disconnecting by user request');device?.gatt?.disconnect();onDisconnect();return;}
+ if(isDemo)stopDemo();
+ if(!window.isSecureContext){diag('Blocked: page is not HTTPS');notice('Open your GitHub Pages HTTPS URL in Bluefy.');return;}
+ if(!navigator.bluetooth||typeof navigator.bluetooth.requestDevice!=='function'){
+   diag('Blocked: navigator.bluetooth.requestDevice is unavailable');
+   notice('Web Bluetooth unavailable. The page must be open in Bluefy, not Safari.');return;
+ }
+ let stage='opening device picker',selectionTimer=null;
+ try{
+   connecting=true;setButtons();status('Selecting device…','warn');
+   notice(mode==='all'?'Unfiltered scan: select ECHO_BIKE_024826.':'Scanning for your Echo Bike.');
+   diag(mode==='all'?'Starting scan ALL Bluetooth devices':'Starting FTMS / ECHO_BIKE filtered scan');
+   // IMPORTANT: requestDevice is invoked directly from the button-click handler before any await.
+   const options=mode==='all'
+     ? {acceptAllDevices:true,optionalServices:[SERVICE]}
+     : {filters:[{services:[SERVICE]},{namePrefix:'ECHO_BIKE_'}],optionalServices:[SERVICE]};
+   const chooserPromise=navigator.bluetooth.requestDevice(options);
+   selectionTimer=setTimeout(()=>diag('Still awaiting device selection. If no picker appeared, check Bluefy Bluetooth permission or use Scan all devices.'),9000);
+   const selected=await chooserPromise;
+   clearTimeout(selectionTimer);selectionTimer=null;
+   if(!selected)throw new Error('Browser returned no selected device');
+   device=selected;diag('Selected: '+(device.name||'(unnamed device)'));
+   stage='connecting GATT';status('Connecting GATT…','warn');
+   const server=await device.gatt.connect();diag('GATT connected');
+   stage='finding FTMS service';const service=await server.getPrimaryService(SERVICE);diag('FTMS service 1826 found');
+   stage='finding Indoor Bike Data';characteristic=await service.getCharacteristic(CHARACTERISTIC);diag('Indoor Bike Data 2AD2 found');
+   stage='subscribing to notifications';
+   characteristic.addEventListener('characteristicvaluechanged',e=>receive(e.target.value));
+   await characteristic.startNotifications();diag('Notifications active. Pedal the bike.');
+   device.addEventListener('gattserverdisconnected',()=>{if(connected){diag('Device disconnected');onDisconnect();}});
+   connected=true;status('Receiving FTMS','ok');$('device').textContent=device.name||'FTMS device';
+   notice('Connected. Pedal and check watts, RPM and heart rate.');
+ }catch(e){
+   clearTimeout(selectionTimer);
+   const detail=describeBLEError(e);
+   diag('FAILED during '+stage+' — '+detail);
+   status('Not connected','error');
+   notice('Bluetooth failed during '+stage+': '+detail+'. See Connection diagnostics.');
+   if(device&&!device.gatt?.connected)device=null;
+ }finally{connecting=false;setButtons();}
+}
+function receive(view){let o;try{o=parseFTMS(view)}catch(e){notice('Unreadable FTMS data: '+e.message);return;}ingest(o,t());}
+function ingest(o,ms){totalPackets++;const row={ts:ms,...o};lastSample=row;history.push(row);while(history.length&&history[0].ts<ms-120000)history.shift();packetTimes.push(ms);while(packetTimes.length&&packetTimes[0]<ms-10000)packetTimes.shift();if(recording){samples.push(row);if(ms-lastPersist>7000)persist();}updateLive(row);drawCharts();setButtons();}
+function updateLive(row){$('watts').textContent=fmt(row.power);$('cadence').textContent=fmt(row.cadence);$('hr').textContent=fmt(row.heartRate);$('duration').textContent=fmtClock(row.elapsed);$('speed').textContent=fmt(row.speed,2);$('distance').textContent=fmt(row.distance);$('calories').textContent=fmt(row.calories);$('packets').textContent=String(totalPackets);$('samples').textContent=String(samples.length);$('raw').textContent='Flags 0x'+row.flags.toString(16).toUpperCase().padStart(4,'0')+' • '+row.hex;
+ $('powerMeta').textContent=row.avgPower===0?'Console avg 0 W; computed from logged samples':'Console avg '+fmt(row.avgPower)+' W';$('hrMeta').textContent=row.heartRate!=null?'From bike FTMS':'No HR in packet';}
+let totalPackets=0;
+function startRecording(){if(!connected)return;if(samples.length&&!confirm('Start a new recording? This will clear the previous saved samples. Export them first if needed.'))return;samples=[];sessionStart=t();recording=true;program=null;programCutoff=null;persist(true);$('recState').textContent='On';notice('Recording each FTMS notification. Export CSV when finished.');setButtons();updateSplits();}
+function stopRecording(msg){if(!recording)return;recording=false;stopProgram(false);persist(true);$('recState').textContent='Off';notice(msg||'Recording stopped. Use Export CSV to save the workout.');setButtons();}
+function recordClick(){if(recording)stopRecording();else startRecording();}
+function settings(){const w=Number($('work').value),r=Number($('rest').value),n=Number($('rounds').value);if(!Number.isInteger(w)||w<5||w>300||!Number.isInteger(r)||r<0||r>900||!Number.isInteger(n)||n<1||n>40){notice('Check your interval settings: work 5–300s, rest 0–900s, rounds 1–40.');return null;}return{work:w,rest:r,rounds:n};}
+function startProgram(){if(!connected||!recording)return;const s=settings();if(!s)return;program={...s,start:t(),ended:false};programCutoff=null;persist(true);notice('Intervals running: '+s.rounds+' × '+s.work+'s work / '+s.rest+'s rest.');setButtons();updateProgram();}
+function stopProgram(announce=true){if(!program||program.ended)return;program.ended=true;programCutoff=t();if(announce)notice('Interval program ended. The workout recording continues until you stop it.');setButtons();updateSplits();persist(true);}
+function windows(){if(!program)return[];let all=[];for(let i=0;i<program.rounds;i++){let start=program.start+i*(program.work+program.rest)*1000,end=start+program.work*1000;if(programCutoff!=null){if(start>=programCutoff)break;end=Math.min(end,programCutoff);}all.push({number:i+1,start,end,final:program.ended||t()>=end});}return all;}
+function intervalSummary(w){const arr=samples.filter(s=>s.ts>=w.start&&s.ts<w.end);const avg=key=>{const v=arr.map(s=>s[key]).filter(Number.isFinite);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};const vals=arr.map(s=>s.power).filter(Number.isFinite);const hr=arr.filter(s=>Number.isFinite(s.heartRate));return {number:w.number,avgW:avg('power'),peakW:vals.length?Math.max(...vals):null,avgRPM:avg('cadence'),endBPM:hr.length?hr[hr.length-1].heartRate:null,packets:arr.length,final:w.final};}
+function updateSplits(){const ws=windows().filter(w=>w.final);const trs=ws.map(w=>{const x=intervalSummary(w);return '<tr><td>'+x.number+'</td><td>'+fmt(x.avgW)+'</td><td>'+fmt(x.peakW)+'</td><td>'+fmt(x.avgRPM)+'</td><td>'+fmt(x.endBPM)+'</td><td>'+x.packets+'</td></tr>';});$('splits').innerHTML=trs.length?trs.join(''):'<tr><td colspan="6" class="sub">No completed sprints yet</td></tr>';}
+function updateProgram(){if(!program){$('phase').textContent='Not started';$('phase').className='phase';$('countdown').textContent='—';return;}const now=programCutoff??t(),duration=program.rounds*program.work+(program.rounds-1)*program.rest,elapsed=Math.max(0,(now-program.start)/1000);
+ if(elapsed>=duration){$('phase').textContent=program.ended&&elapsed<duration?'Stopped':'Completed';$('phase').className='phase';$('countdown').textContent='0:00';if(!program.ended){program.ended=true;programCutoff=program.start+duration*1000;notice('Interval program complete. Stop recording and export CSV.');setButtons();}updateSplits();return;}
+ if(program.ended){$('phase').textContent='Stopped';$('phase').className='phase';$('countdown').textContent='—';updateSplits();return;}
+ const cycle=program.work+program.rest,idx=Math.floor(elapsed/cycle),inside=elapsed-idx*cycle,work=inside<program.work;
+ const remain=work?program.work-inside:program.rest-inside;
+ $('phase').textContent=(work?'SPRINT':'RECOVERY')+' • Round '+(idx+1)+'/'+program.rounds;$('phase').className='phase '+(work?'work':'rest');$('countdown').textContent=fmtClock(Math.ceil(remain));updateSplits();}
+function drawChart(id,key,color,maxFloor){const c=$(id),rect=c.getBoundingClientRect();if(rect.width<1)return;const dpr=window.devicePixelRatio||1;c.width=Math.floor(rect.width*dpr);c.height=Math.floor(rect.height*dpr);const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#31465e';ctx.lineWidth=1;for(let i=1;i<=3;i++){let y=(h-16)*i/4;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}if(!history.length)return;const end=history[history.length-1].ts,start=end-90000;const pts=history.filter(s=>s.ts>=start&&Number.isFinite(s[key]));if(!pts.length)return;const upper=Math.max(maxFloor,Math.ceil(Math.max(...pts.map(s=>s[key]))*1.18));ctx.beginPath();pts.forEach((p,i)=>{let x=Math.max(0,(p.ts-start)/90000*w),y=5+(h-18)*(1-p[key]/upper);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();ctx.fillStyle='#8eaac1';ctx.font='11px -apple-system, sans-serif';ctx.fillText(String(upper),5,12);}
+function drawCharts(){drawChart('powerChart','power','#47d6f3',250);drawChart('hrChart','heartRate','#65e2b4',180);}
+function rowsCSV(rows){const cols=['timestamp_iso','unix_ms','packet_flags_hex','instant_power_w','instant_cadence_rpm','heart_rate_bpm','speed_kmh','distance_m','calories_kcal','elapsed_console_seconds','avg_power_console_w','avg_cadence_console_rpm','average_speed_kmh','energy_per_hour','energy_per_minute','raw_hex'];const vals=r=>[new Date(r.ts).toISOString(),r.ts,'0x'+r.flags.toString(16).toUpperCase(),r.power,r.cadence,r.heartRate,r.speed,r.distance,r.calories,r.elapsed,r.avgPower,r.avgCadence,r.avgSpeed,r.energyPerHour,r.energyPerMinute,r.hex];return [cols.join(','),...rows.map(r=>vals(r).map(v=>v==null?'':/[,"\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v)).join(','))].join('\r\n');}
+function summaryCSV(){const cols='round,start_iso,end_iso,average_power_w,peak_power_w,average_rpm,end_hr_bpm,packet_count';return[cols,...windows().filter(w=>w.final).map(w=>{const s=intervalSummary(w);return [w.number,new Date(w.start).toISOString(),new Date(w.end).toISOString(),fmt(s.avgW,1),fmt(s.peakW),fmt(s.avgRPM,1),fmt(s.endBPM),s.packets].join(',');})].join('\r\n');}
+function download(name,body){const blob=new Blob([body],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function exportCSV(){if(!samples.length)return;let prefix='echo-bike-'+new Date(samples[0].ts).toISOString().replace(/[:.]/g,'-');download(prefix+'-samples.csv',rowsCSV(samples));notice('Samples CSV download requested. Check Bluefy Downloads or your iPhone Files app.');}
+function exportSplitsCSV(){if(!program)return;let prefix='echo-bike-'+new Date((samples[0]||{ts:t()}).ts).toISOString().replace(/[:.]/g,'-');download(prefix+'-intervals.csv',summaryCSV());notice('Intervals CSV download requested. Check Bluefy Downloads or your iPhone Files app.');}
+function persist(force=false){if(!samples.length&&!force)return;const now=t();if(!force&&now-lastPersist<7000)return;lastPersist=now;try{localStorage.setItem(STORAGE_KEY,JSON.stringify({samples,sessionStart,program,programCutoff,savedAt:now}));}catch(e){notice('Local backup could not be saved ('+e.name+'). Export CSV now.');}}
+function restore(){try{const v=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(v&&Array.isArray(v.samples)&&v.samples.length){samples=v.samples;sessionStart=v.sessionStart||null;program=v.program||null;programCutoff=v.programCutoff??null;if(program&&!program.ended){program.ended=true;programCutoff=v.savedAt||t();}notice('Recovered '+samples.length+' saved samples from an earlier session. Export CSV before starting a new recording.');$('samples').textContent=String(samples.length);updateSplits();setButtons();}}catch(e){notice('Saved session could not be restored: '+e.message);}}
+function clearSaved(){if(recording)return;if(!confirm('Erase saved workout data from this browser? Export CSV first if needed.'))return;localStorage.removeItem(STORAGE_KEY);samples=[];program=null;programCutoff=null;sessionStart=null;updateProgram();updateSplits();setButtons();notice('Saved session cleared.');$('samples').textContent='0';}
+function makeDemoPacket(sec){let speed=Math.round((18+6*Math.sin(sec/14))*100),rpm=Math.round((65+17*Math.sin(sec/9))*2),distance=Math.round(sec*6),power=Math.max(0,Math.round(190+120*Math.sin(sec/8))),hr=Math.round(126+15*Math.sin(sec/36));let b=new Uint8Array(25),d=new DataView(b.buffer),p=0;const u8=v=>d.setUint8(p++,v),u16=v=>{d.setUint16(p,v,true);p+=2},u24=v=>{u8(v&255);u8(v>>8&255);u8(v>>16&255)};
+ u16(0x0BDE);u16(speed);u16(0);u16(rpm);u16(0);u24(distance);u16(power);u16(0);u16(Math.floor(sec/20));u16(0);u8(0);u8(hr);u16(sec%65536);return new DataView(b.buffer,0,p);}
+function stopDemo(){clearInterval(demoTimer);demoTimer=null;isDemo=false;onDisconnect();}
+function toggleDemo(){if(isDemo){stopDemo();notice('Demo stopped.');return;}if(connected){notice('Disconnect the bike before starting demo.');return;}isDemo=true;connected=true;const started=t();status('Demo mode','warn');$('device').textContent='SIMULATED DATA';notice('Simulated FTMS stream — not live bike data. Start recording to test CSV export.');let tick=()=>receive(makeDemoPacket(Math.floor((t()-started)/1000)+65));tick();demoTimer=setInterval(tick,500);setButtons();}
+function periodic(){const now=t();$('age').textContent=lastSample?fmt((now-lastSample.ts)/1000,1)+'s':'—';const recent=packetTimes.filter(x=>x>now-10000);$('frequency').textContent=recent.length>1?fmt((recent.length-1)/((recent[recent.length-1]-recent[0])/1000),1):'—';if(connected&&!isDemo&&lastSample&&now-lastSample.ts>3500){status('No recent data','warn');$('watts').textContent='—';$('cadence').textContent='—';$('hr').textContent='—';}else if(connected&&!isDemo&&lastSample){status('Receiving FTMS','ok');}if(recording&&now-lastPersist>7000)persist();updateProgram();}
+$('connect').addEventListener('click',()=>connectBike('filtered'));$('scanAll').addEventListener('click',()=>connectBike('all'));$('copyDiag').addEventListener('click',()=>{const log=$('bleLog').textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(log).then(()=>notice('Diagnostic log copied.')).catch(()=>notice('Copy not permitted; long-press the log text to copy.'));}else{notice('Long-press the diagnostic log text to copy it.');}});$('demo').addEventListener('click',toggleDemo);$('record').addEventListener('click',recordClick);$('export').addEventListener('click',exportCSV);$('exportSplits').addEventListener('click',exportSplitsCSV);$('startProgram').addEventListener('click',startProgram);$('stopProgram').addEventListener('click',()=>stopProgram());$('clear').addEventListener('click',clearSaved);window.addEventListener('resize',drawCharts);document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording)persist(true);});window.addEventListener('pagehide',()=>{if(recording)persist(true);});
+restore();setButtons();inspectEnvironment();setInterval(periodic,500);
+</script>
+</body>
+</html>
